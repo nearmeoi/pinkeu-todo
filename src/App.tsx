@@ -1,6 +1,6 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LayoutDashboard, Sun, Layers, CalendarDays, ClipboardCheck, Plus, Check, Trash2, Edit2, Calendar, ChevronLeft, ChevronRight, MessageSquare, Bell, Settings, LayoutGrid, Folder, CheckSquare, Smile, Info } from 'lucide-react';
+import { LayoutDashboard, Sun, Layers, CalendarDays, ClipboardCheck, Plus, Check, Trash2, LayoutGrid, Folder, CheckSquare, Info } from 'lucide-react';
 import type { Task } from './types';
 import DashboardPage from './pages/DashboardPage';
 import UpcomingPage from './pages/UpcomingPage';
@@ -25,147 +25,6 @@ const NAV_ITEMS = [
   { name: 'Review', icon: ClipboardCheck },
 ];
 
-function CustomDatePicker({ isOpen, onClose, selectedDate, onSelect }: { isOpen: boolean, onClose: () => void, selectedDate: string, onSelect: (date: string) => void }) {
-  const [currentMonth, setCurrentMonth] = useState(() => new Date(selectedDate || new Date().toISOString().split('T')[0]));
-
-  useEffect(() => {
-    if (isOpen) {
-      setCurrentMonth(new Date(selectedDate || new Date().toISOString().split('T')[0]));
-    }
-  }, [isOpen, selectedDate]);
-
-  const year = currentMonth.getFullYear();
-  const month = currentMonth.getMonth();
-
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const firstDayOfMonth = new Date(year, month, 1).getDay();
-
-  const prevMonth = (e: React.MouseEvent) => { e.stopPropagation(); setCurrentMonth(new Date(year, month - 1, 1)); }
-  const nextMonth = (e: React.MouseEvent) => { e.stopPropagation(); setCurrentMonth(new Date(year, month + 1, 1)); }
-
-  const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-  const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-
-  const days = [];
-  for (let i = 0; i < firstDayOfMonth; i++) {
-    days.push(null);
-  }
-  for (let i = 1; i <= daysInMonth; i++) {
-    days.push(i);
-  }
-
-  return (
-    <AnimatePresence>
-      {isOpen && (
-        <>
-          <div
-            style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, zIndex: 99 }}
-            onClick={(e) => { e.stopPropagation(); onClose(); }}
-          />
-          <motion.div
-            initial={{ opacity: 0, scale: 0.5, rotate: -5 }}
-            animate={{ opacity: 1, scale: 1, rotate: 0 }}
-            exit={{ opacity: 0, scale: 0.5, rotate: 5 }}
-            transition={{ type: 'spring', bounce: 0.6 }}
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              position: 'absolute',
-              top: 'calc(100% + 8px)',
-              left: 0,
-              backgroundColor: 'var(--surface)',
-              borderRadius: 'var(--radius-xl)',
-              padding: 'var(--spacing-md)',
-              boxShadow: 'var(--shadow-lg)',
-              border: '1px solid var(--border-soft)',
-              zIndex: 100,
-              width: '280px'
-            }}
-          >
-            <div className="flex justify-between items-center" style={{ marginBottom: 'var(--spacing-md)' }}>
-              <button type="button" onClick={prevMonth} className="chip" style={{ padding: '6px', border: '1px solid var(--border-soft)', background: 'var(--surface)', cursor: 'pointer' }}>
-                <ChevronLeft size={16} />
-              </button>
-              <div className="text-label" style={{ fontWeight: 800, color: 'var(--text-primary)' }}>{monthNames[month]} {year}</div>
-              <button type="button" onClick={nextMonth} className="chip" style={{ padding: '6px', border: '1px solid var(--border-soft)', background: 'var(--surface)', cursor: 'pointer' }}>
-                <ChevronRight size={16} />
-              </button>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '4px', marginBottom: '8px' }}>
-              {dayNames.map(d => (
-                <div key={d} className="text-meta" style={{ textAlign: 'center', fontWeight: 700, color: 'var(--text-secondary)' }}>{d}</div>
-              ))}
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '4px' }}>
-              {days.map((d, i) => {
-                if (d === null) return <div key={`empty-${i}`} />;
-
-                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                const isSelected = dateStr === selectedDate;
-                const isToday = dateStr === new Date().toISOString().split('T')[0];
-
-                return (
-                  <motion.button
-                    type="button"
-                    key={i}
-                    whileTap={{ scale: 0.8 }}
-                    whileHover={{ scale: 1.1, rotate: 5 }}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onSelect(dateStr);
-                      onClose();
-                    }}
-                    style={{
-                      height: '32px',
-                      borderRadius: '50%',
-                      border: isSelected ? 'none' : (isToday ? '2px solid var(--pink)' : 'none'),
-                      backgroundColor: isSelected ? 'var(--pink)' : 'transparent',
-                      color: isSelected ? 'var(--text-primary)' : 'var(--text-primary)',
-                      fontWeight: isSelected || isToday ? 800 : 500,
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '13px'
-                    }}
-                  >
-                    {d}
-                  </motion.button>
-                );
-              })}
-            </div>
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
-  );
-}
-
-function DatePickerInput({ value, onChange }: { value: string, onChange: (val: string) => void }) {
-  const [isOpen, setIsOpen] = useState(false);
-
-  return (
-    <div style={{ position: 'relative' }}>
-      <div
-        className="flex items-center gap-xs date-input"
-        onClick={() => setIsOpen(true)}
-      >
-        <Calendar size={14} color="var(--text-secondary)" />
-        <span style={{ minWidth: '70px', display: 'inline-block' }}>
-          {value ? new Date(value).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) : 'Pilih Tanggal'}
-        </span>
-      </div>
-      <CustomDatePicker
-        isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
-        selectedDate={value}
-        onSelect={onChange}
-      />
-    </div>
-  );
-}
-
 export default function App() {
   const [tasks, setTasks] = useState<Task[]>(() => {
     const saved = localStorage.getItem('todopop_tasks');
@@ -178,10 +37,8 @@ export default function App() {
   const [showAddModal, setShowAddModal] = useState(false);
 
   const todayStr = new Date().toISOString().split('T')[0];
-  const [selectedDateFilter, setSelectedDateFilter] = useState(todayStr);
-  const [referenceDate, setReferenceDate] = useState(todayStr);
+  const [selectedDateFilter] = useState(todayStr);
   const [newTaskDate, setNewTaskDate] = useState(todayStr);
-  const [showDatePicker, setShowDatePicker] = useState(false);
 
   // Save to localStorage
   useEffect(() => {
@@ -191,23 +48,6 @@ export default function App() {
   useEffect(() => {
     setNewTaskDate(selectedDateFilter);
   }, [selectedDateFilter]);
-
-  const weekDays = useMemo(() => {
-    const days = [];
-    const ref = new Date(referenceDate);
-    for (let i = -1; i < 6; i++) {
-      const d = new Date(ref);
-      d.setDate(ref.getDate() + i);
-      days.push(d);
-    }
-    return days;
-  }, [referenceDate]);
-
-  const shiftReferenceDate = (days: number) => {
-    const d = new Date(referenceDate);
-    d.setDate(d.getDate() + days);
-    setReferenceDate(d.toISOString().split('T')[0]);
-  };
 
   const displayedTasks = tasks.filter(task => {
     // First, standard tab-based filtering
@@ -236,9 +76,6 @@ export default function App() {
     return true;
   });
 
-  const completedCount = displayedTasks.filter(t => t.completed).length;
-  const progress = displayedTasks.length === 0 ? 0 : Math.round((completedCount / displayedTasks.length) * 100);
-
   const updateTask = (id: string, updates: Partial<Task>) => {
     setTasks(prev => prev.map(t => t.id === id ? { ...t, ...updates } : t));
   };
@@ -265,9 +102,6 @@ export default function App() {
     setNewTaskDate(selectedDateFilter);
     setShowAddModal(false); // Close modal after adding
   };
-
-  const activeTasks = displayedTasks.filter(t => !t.completed);
-  const completedTasks = displayedTasks.filter(t => t.completed);
 
   return (
     <div className="app-container">
